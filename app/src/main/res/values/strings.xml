@@ -228,4 +228,10 @@
     <string name="sort_long">Сначала длинные маршруты</string>
     <string name="sort_long_description">От большего числа вопросов к меньшему</string>
     <string name="settings_autosave">Настройки сохраняются автоматически</string>
+
+    <!-- WorkManager Sync -->
+    <string name="weather_sync_channel_name">Погода в кампусе</string>
+    <string name="weather_sync_channel_description">Уведомления о фоновом обновлении погоды кампуса SDU</string>
+    <string name="weather_sync_notification_title">Кампус SDU: %1$s · %2$s</string>
+    <string name="weather_sync_notification_text">%1$s Обновлено в %2$s</string>
 </resources>
