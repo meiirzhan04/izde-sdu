@@ -15,7 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,23 +38,27 @@ fun PlaceScreenContent(
     onStartRoute: (String) -> Unit,
     onAddNote: (String) -> Unit,
     onUpdateNote: (Note, String) -> Unit,
-    onDeleteNote: (Note) -> Unit
+    onDeleteNote: (Note) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val place = uiState.place
     if (place == null) {
         ScreenMessage(
             message = R.string.place_not_found,
             onBack = onBack,
+            modifier = modifier,
             messageColor = MaterialTheme.colorScheme.onSurfaceVariant
         )
         return
     }
 
-    var isEditorOpen by remember { mutableStateOf(false) }
-    var editingNote by remember { mutableStateOf<Note?>(null) }
+    // Saveable state survives screen rotation. We keep only the note id,
+    // and take the note itself from the ViewModel list.
+    var isEditorOpen by rememberSaveable { mutableStateOf(false) }
+    var editingNoteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
@@ -88,11 +92,11 @@ fun PlaceScreenContent(
             notes = uiState.notes,
             onStartRoute = onStartRoute,
             onAddNote = {
-                editingNote = null
+                editingNoteId = null
                 isEditorOpen = true
             },
             onEditNote = { note ->
-                editingNote = note
+                editingNoteId = note.id
                 isEditorOpen = true
             },
             onDeleteNote = onDeleteNote
@@ -100,12 +104,17 @@ fun PlaceScreenContent(
     }
 
     if (isEditorOpen) {
-        val note = editingNote
+        val noteId = editingNoteId
+        val note = uiState.notes.find { it.id == noteId }
         NoteEditorDialog(
             initialText = note?.text.orEmpty(),
-            isNewNote = note == null,
+            isNewNote = noteId == null,
             onSave = { text ->
-                if (note == null) onAddNote(text) else onUpdateNote(note, text)
+                if (noteId == null) {
+                    onAddNote(text)
+                } else if (note != null) {
+                    onUpdateNote(note, text)
+                }
                 isEditorOpen = false
             },
             onDismiss = { isEditorOpen = false }
