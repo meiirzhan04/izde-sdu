@@ -17,6 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -55,6 +58,7 @@ fun PlacesSheet(
         Column(modifier = Modifier.padding(horizontal = 20.dp)) {
             Text(
                 text = stringResource(R.string.map_where_to_title),
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -98,7 +102,7 @@ fun PlacesSheet(
                     modifier = Modifier
                         .clip(buttonShape)
                         .border(2.dp, MaterialTheme.colorScheme.outlineVariant, buttonShape)
-                        .clickable { onOpenPlace(selected.id) }
+                        .clickable(role = Role.Button) { onOpenPlace(selected.id) }
                         .padding(horizontal = 20.dp, vertical = 16.dp)
                 )
                 Text(
@@ -110,7 +114,7 @@ fun PlacesSheet(
                         .weight(1f)
                         .clip(buttonShape)
                         .background(MaterialTheme.colorScheme.primary)
-                        .clickable { onStartRoute(selected.id) }
+                        .clickable(role = Role.Button) { onStartRoute(selected.id) }
                         .padding(vertical = 16.dp)
                 )
             }
