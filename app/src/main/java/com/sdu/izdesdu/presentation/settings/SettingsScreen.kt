@@ -23,7 +23,6 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = koinViewMo
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) {
-        // Sync runs even if the user said no: only the notification is skipped.
         if (syncAfterPermission) {
             syncAfterPermission = false
             viewModel.onSyncWeatherNow()
