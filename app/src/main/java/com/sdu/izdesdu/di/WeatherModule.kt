@@ -10,5 +10,10 @@ import org.koin.dsl.module
 val weatherModule = module {
     single<WeatherRepository> { WeatherRepositoryImpl(weatherApi = get()) }
     single { GetCampusWeatherUseCase(weatherRepository = get()) }
-    viewModel { WeatherViewModel(getCampusWeatherUseCase = get()) }
+    viewModel {
+        WeatherViewModel(
+            getCampusWeatherUseCase = get(),
+            observeWeatherSyncSnapshotUseCase = get()
+        )
+    }
 }

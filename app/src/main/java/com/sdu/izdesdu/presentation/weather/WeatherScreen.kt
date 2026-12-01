@@ -13,9 +13,11 @@ fun WeatherScreen(
     viewModel: WeatherViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val syncSnapshot by viewModel.syncSnapshot.collectAsStateWithLifecycle()
 
     WeatherScreenContent(
         uiState = uiState,
+        syncSnapshot = syncSnapshot,
         onBack = onBack,
         onRetry = viewModel::retry,
         modifier = modifier
