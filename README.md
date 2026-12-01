@@ -11,11 +11,17 @@
 - **Saved preferences.** Settings applies the light or dark theme throughout the app. Sort destination cards by name or by route length in either direction. Preferences DataStore restores the theme and ordering on the next launch.
 - **Background weather updates.** Enable periodic updates or request one immediately. Settings shows the work status and last result. A successful update saves the temperature and condition and can post a notification. The weather screen can show the saved summary when a refresh fails.
 
-## Team & Contributions
+## Screenshots
 
-- **Meiirzhan (`meirzhan`)** — Clean Architecture + MVVM setup, manual DI (`AppContainer`, `IzdeApp`), Type-Safe Navigation (`Routes`, `IzdeNavHost`), route checkpoint and question screens (`RouteScreen`, `QuestionScreen`, `RouteMapPreview`, `RouteViewModel`, `QuestionViewModel`).
-- **Yerasyl (`yeeerosh`)** — interactive campus map (`CampusMap`, `MapScreen`, `MapViewModel`), campus location models and data (`Place`, `PlaceRepository`, `PlaceLocalDataSource`), place details screen (`PlaceScreen`, `PlaceViewModel`), `PlaceCard` and `PlacePin` components.
-- **Zhanel (`zhanel`)** — reusable UI components (`CheckpointRow`, `AnswerOption`, `QuestionCard`), complete quest routes for all 7 destinations (`RouteLocalDataSource`), step progression and validation logic (`SubmitRouteAnswerUseCase`, `CompleteRouteUseCase`, `RouteProgress`, `CheckpointProgress`), unit tests.
+Captured on a Pixel 8 emulator running Android 14. Select a preview for the full-size capture.
+
+| Campus map | Place notes | Quest route | Answered checkpoint |
+| --- | --- | --- | --- |
+| [![Campus map](docs/screenshots/01_map_light.png)](docs/screenshots/01_map_light.png) | [![Place notes](docs/screenshots/02_place_notes.png)](docs/screenshots/02_place_notes.png) | [![Quest route](docs/screenshots/03_route_checkpoints.png)](docs/screenshots/03_route_checkpoints.png) | [![Answered checkpoint](docs/screenshots/04_question_quiz.png)](docs/screenshots/04_question_quiz.png) |
+
+| Hourly weather | Sync completed in Settings | Dark map sorted by name | Weather notification |
+| --- | --- | --- | --- |
+| [![Hourly weather](docs/screenshots/05_weather_screen.png)](docs/screenshots/05_weather_screen.png) | [![Sync completed in Settings](docs/screenshots/06_settings_dark_workmanager.png)](docs/screenshots/06_settings_dark_workmanager.png) | [![Dark map sorted by name](docs/screenshots/07_map_dark.png)](docs/screenshots/07_map_dark.png) | [![Weather notification](docs/screenshots/08_workmanager_notification.png)](docs/screenshots/08_workmanager_notification.png) |
 
 ## Architecture and technologies
 
@@ -64,12 +70,35 @@ app/src/main/java/com/sdu/izdesdu/
 
 Both work requests require a network connection. The periodic request uses a 15-minute interval and Android chooses its actual run time. The manual request starts unique one-time work. The coroutine worker fetches the forecast, saves the result to DataStore and posts a notification when permitted. Network and timeout failures can retry with exponential backoff.
 
-## Build & Tests
+## Team and contributions
+
+| Member | Contributions across weeks 1–14 |
+| --- | --- |
+| Meiirzhan | Architecture, typed navigation, route and question screens, Koin integration, Open-Meteo networking and Coil weather UI. Implemented the background weather worker, network constraints, scheduling, notification delivery and worker tests. |
+| Yerassyl | Interactive map, campus place data and details, Room notes and editing UI. Connected WorkManager to the weather and settings screens, handled notification permission and note editor restoration, and tested notes and sync UI state. |
+| Zhanel | Reusable quest components, destination routes, checkpoint order, scoring and completion. Implemented theme and sorting preferences with DataStore, refined TalkBack navigation, tested domain and local data, and documented the final app with emulator screenshots. |
+
+## Build and test
+
+Use the project Gradle wrapper with Android SDK Platform 37 installed. Point Android Studio or `ANDROID_HOME` at the SDK. The wrapper configures a JDK 25 Gradle daemon.
 
 ```bash
-# Build debug APK
 ./gradlew assembleDebug
-
-# Run unit tests (QuestionViewModelTest, RouteProgressTest, RouteLocalDataSourceTest)
 ./gradlew testDebugUnitTest
 ```
+
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Open `app/build/reports/tests/testDebugUnitTest/index.html` for the JVM test report. With an emulator or device connected, run `./gradlew connectedDebugAndroidTest` for the on-device tests, including `SettingsDataStoreTest`.
+
+| JVM coverage | Test classes |
+| --- | --- |
+| Destinations, scoring and progress | `PlaceLocalDataSourceTest`, `RouteLocalDataSourceTest`, `CheckAnswerUseCaseTest`, `ProgressLocalDataSourceTest`, `RouteProgressTest`, `QuestionViewModelTest` |
+| Room notes | `NoteMapperTest`, `NoteRepositoryImplTest`, `NoteUseCasesTest`, `PlaceViewModelTest` |
+| Map order and preferences | `MapViewModelSortTest`, `SettingsViewModelTest` |
+| Weather | `WeatherMapperTest`, `WeatherRepositoryImplTest`, `WeatherUiMappersTest`, `WeatherViewModelTest` |
+| Background work | `WeatherSyncWorkerTest`, `WeatherSyncUseCasesTest`, `WorkInfoStateMapperTest` |
+
+### Verify WorkManager on a device
+
+1. Connect the device to the internet. In **Настройки**, enable **Обновлять погоду в фоне**. On Android 13 or later, allow notifications to see the weather alert.
+2. Tap **Обновить погоду в фоне сейчас**. Wait for **Статус задачи: выполнена**, then check the last update time and temperature. Open the notification shade to see the campus weather alert.
+3. In Android Studio, open **App Inspection → Background Task Inspector** for `com.sdu.izdesdu`. Locate `campus_weather_immediate_sync` and `campus_weather_periodic_sync`. Turn off automatic updates in the app to cancel periodic work.
