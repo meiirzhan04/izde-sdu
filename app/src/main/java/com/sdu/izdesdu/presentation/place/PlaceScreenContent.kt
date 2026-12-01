@@ -52,8 +52,6 @@ fun PlaceScreenContent(
         return
     }
 
-    // Saveable state survives screen rotation. We keep only the note id,
-    // and take the note itself from the ViewModel list.
     var isEditorOpen by rememberSaveable { mutableStateOf(false) }
     var editingNoteId by rememberSaveable { mutableStateOf<Long?>(null) }
 

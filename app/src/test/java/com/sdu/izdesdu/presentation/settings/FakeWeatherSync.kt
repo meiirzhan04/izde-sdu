@@ -10,7 +10,7 @@ import com.sdu.izdesdu.domain.repository.WeatherSyncScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
-internal class FakeWeatherSyncRepository : WeatherSyncRepository {
+class FakeWeatherSyncRepository : WeatherSyncRepository {
     override val syncSnapshot = MutableStateFlow(WeatherSyncSnapshot())
 
     override suspend fun setAutoSyncEnabled(enabled: Boolean) {
@@ -40,7 +40,7 @@ internal class FakeWeatherSyncRepository : WeatherSyncRepository {
     }
 }
 
-internal class FakeWeatherSyncScheduler : WeatherSyncScheduler {
+class FakeWeatherSyncScheduler : WeatherSyncScheduler {
     val workState = MutableStateFlow(WeatherSyncWorkState.IDLE)
     val periodicSyncCalls = mutableListOf<Boolean>()
     var immediateSyncCount = 0
