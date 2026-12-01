@@ -51,7 +51,7 @@ fun PlaceNoteItem(
         IconButton(onClick = onEdit) {
             Icon(
                 imageVector = Icons.Default.Edit,
-                contentDescription = stringResource(R.string.place_note_edit),
+                contentDescription = stringResource(R.string.place_note_edit_description, note.text),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
@@ -59,7 +59,7 @@ fun PlaceNoteItem(
         IconButton(onClick = onDelete) {
             Icon(
                 imageVector = Icons.Default.Delete,
-                contentDescription = stringResource(R.string.place_note_delete),
+                contentDescription = stringResource(R.string.place_note_delete_description, note.text),
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(20.dp)
             )

@@ -21,6 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -57,6 +60,7 @@ fun PlaceDetailsSheet(
             PlacePin(color = Color(place.colorHex), size = 28.dp, borderWidth = 0.dp)
             Text(
                 text = place.title,
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -81,6 +85,7 @@ fun PlaceDetailsSheet(
 
         Text(
             text = stringResource(R.string.place_nearby_title),
+            modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
@@ -127,7 +132,7 @@ fun PlaceDetailsSheet(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.primary)
-                .clickable { onStartRoute(place.id) }
+                .clickable(role = Role.Button) { onStartRoute(place.id) }
                 .padding(vertical = 16.dp)
         )
     }

@@ -252,4 +252,7 @@
     <string name="sync_last_failed">Последняя попытка в %1$s не удалась</string>
     <string name="sync_weather_info">Фоновая синхронизация: %1$s</string>
     <string name="sync_cached_hint">Последние сохранённые данные: %1$s в %2$s</string>
+    <!-- Polish &amp; Accessibility -->
+    <string name="place_note_edit_description">Изменить заметку «%1$s»</string>
+    <string name="place_note_delete_description">Удалить заметку «%1$s»</string>
 </resources>
