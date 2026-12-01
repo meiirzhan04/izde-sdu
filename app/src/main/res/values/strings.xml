@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">izde-sdu</string>
+    <string name="app_name">Ізде SDU</string>
     <string name="route_gate_to_canteen_title">Путь до столовой</string>
     <string name="place_main_gate">Главный вход</string>
     <string name="place_canteen">Столовая</string>
@@ -176,7 +176,7 @@
     <string name="weather_campus_location">Кампус SDU · Каскелен</string>
     <string name="weather_updated_at">Обновлено в %1$s</string>
     <string name="weather_temp_value">%1$d°</string>
-    <string name="weather_feels_like_label">Ощущается</string>
+    <string name="weather_feels_like_label">Ощущается как</string>
     <string name="weather_wind_label">Ветер</string>
     <string name="weather_wind_value">%1$d км/ч</string>
     <string name="weather_humidity_label">Влажность</string>
@@ -238,7 +238,7 @@
     <!-- Sync UI -->
     <string name="sync_section_title">Фоновое обновление погоды</string>
     <string name="sync_auto_title">Обновлять погоду в фоне</string>
-    <string name="sync_auto_description">Каждые 15 минут, когда есть интернет</string>
+    <string name="sync_auto_description">Примерно каждые 15 минут при подключении к интернету</string>
     <string name="sync_now">Обновить погоду в фоне сейчас</string>
     <string name="sync_task_status">Статус задачи: %1$s</string>
     <string name="sync_state_idle">не запускалась</string>
