@@ -1,7 +1,11 @@
 package com.sdu.izdesdu.presentation.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -10,7 +14,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -29,14 +35,20 @@ import androidx.compose.ui.unit.dp
 import com.sdu.izdesdu.R
 import com.sdu.izdesdu.domain.model.PlaceSortOrder
 import com.sdu.izdesdu.domain.model.UserSettings
+import com.sdu.izdesdu.domain.model.WeatherSyncSnapshot
+import com.sdu.izdesdu.domain.model.WeatherSyncWorkState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreenContent(
     settings: UserSettings,
+    syncSnapshot: WeatherSyncSnapshot,
+    syncWorkState: WeatherSyncWorkState,
     onBack: () -> Unit,
     onDarkThemeChanged: (Boolean) -> Unit,
-    onSortOrderSelected: (PlaceSortOrder) -> Unit
+    onSortOrderSelected: (PlaceSortOrder) -> Unit,
+    onAutoSyncChanged: (Boolean) -> Unit,
+    onSyncWeatherNow: () -> Unit
 ) {
     Column {
         TopAppBar(
@@ -74,6 +86,13 @@ fun SettingsScreenContent(
                     )
                 }
             }
+            SectionTitle(R.string.sync_section_title)
+            WeatherSyncSection(
+                syncSnapshot = syncSnapshot,
+                syncWorkState = syncWorkState,
+                onAutoSyncChanged = onAutoSyncChanged,
+                onSyncWeatherNow = onSyncWeatherNow
+            )
             Text(
                 stringResource(R.string.settings_autosave),
                 modifier = Modifier.padding(16.dp),
@@ -81,6 +100,41 @@ fun SettingsScreenContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+}
+
+@Composable
+fun WeatherSyncSection(
+    syncSnapshot: WeatherSyncSnapshot,
+    syncWorkState: WeatherSyncWorkState,
+    onAutoSyncChanged: (Boolean) -> Unit,
+    onSyncWeatherNow: () -> Unit
+) {
+    val isAutoSyncEnabled = syncSnapshot.isAutoSyncEnabled
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.sync_auto_title)) },
+        supportingContent = { Text(stringResource(R.string.sync_auto_description)) },
+        trailingContent = { Switch(checked = isAutoSyncEnabled, onCheckedChange = null) },
+        modifier = Modifier.toggleable(isAutoSyncEnabled, role = Role.Switch, onValueChange = onAutoSyncChanged)
+    )
+    ListItem(
+        headlineContent = {
+            Text(stringResource(R.string.sync_task_status, stringResource(syncWorkState.labelRes)))
+        },
+        supportingContent = { Text(lastSyncSummary(syncSnapshot)) }
+    )
+    FilledTonalButton(
+        onClick = onSyncWeatherNow,
+        enabled = !syncWorkState.isInProgress,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+    ) {
+        if (syncWorkState.isInProgress) {
+            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(stringResource(R.string.sync_now))
     }
 }
 

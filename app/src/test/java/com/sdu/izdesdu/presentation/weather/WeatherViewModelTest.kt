@@ -5,10 +5,15 @@ import com.sdu.izdesdu.domain.model.HourlyWeather
 import com.sdu.izdesdu.domain.model.WeatherCondition
 import com.sdu.izdesdu.domain.model.WeatherErrorType
 import com.sdu.izdesdu.domain.model.WeatherException
+import com.sdu.izdesdu.domain.model.WeatherSyncRunStatus
+import com.sdu.izdesdu.domain.model.WeatherSyncSnapshot
 import com.sdu.izdesdu.domain.repository.WeatherRepository
 import com.sdu.izdesdu.domain.usecase.GetCampusWeatherUseCase
+import com.sdu.izdesdu.domain.usecase.ObserveWeatherSyncSnapshotUseCase
+import com.sdu.izdesdu.presentation.settings.FakeWeatherSyncRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -143,5 +148,43 @@ class WeatherViewModelTest {
             dispatcher = Dispatchers.Unconfined
         )
         assertEquals(WeatherUiState.Error(WeatherErrorType.UNKNOWN), unknownVm.uiState.value)
+    }
+
+    @Test
+    fun syncSnapshot_withoutUseCase_staysDefault() {
+        val viewModel = WeatherViewModel(
+            getCampusWeatherUseCase = GetCampusWeatherUseCase(
+                object : WeatherRepository {
+                    override suspend fun getCampusWeather(): Result<CampusWeather?> = Result.success(sampleWeather)
+                }
+            ),
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        assertEquals(WeatherSyncSnapshot(), viewModel.syncSnapshot.value)
+    }
+
+    @Test
+    fun syncSnapshot_followsBackgroundSyncAndStaysNextToError() = runTest {
+        val syncRepository = FakeWeatherSyncRepository()
+        val viewModel = WeatherViewModel(
+            getCampusWeatherUseCase = GetCampusWeatherUseCase(
+                object : WeatherRepository {
+                    override suspend fun getCampusWeather(): Result<CampusWeather?> =
+                        Result.failure(IOException("offline"))
+                }
+            ),
+            observeWeatherSyncSnapshotUseCase = ObserveWeatherSyncSnapshotUseCase(syncRepository),
+            dispatcher = Dispatchers.Unconfined
+        )
+        assertEquals(WeatherSyncRunStatus.NEVER, viewModel.syncSnapshot.value.lastStatus)
+
+        syncRepository.recordSyncSuccess(sampleWeather, syncedAtMillis = 2_000L)
+
+        assertEquals(WeatherUiState.Error(WeatherErrorType.NETWORK), viewModel.uiState.value)
+        val snapshot = viewModel.syncSnapshot.value
+        assertEquals(WeatherSyncRunStatus.SUCCESS, snapshot.lastStatus)
+        assertEquals(2_000L, snapshot.lastSyncEpochMillis)
+        assertEquals(sampleWeather.temperatureC, snapshot.lastTemperatureC)
     }
 }

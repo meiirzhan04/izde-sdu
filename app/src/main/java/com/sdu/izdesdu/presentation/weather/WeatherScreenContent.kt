@@ -11,13 +11,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
+import com.sdu.izdesdu.R
 import com.sdu.izdesdu.domain.model.CampusWeather
 import com.sdu.izdesdu.domain.model.HourlyWeather
 import com.sdu.izdesdu.domain.model.WeatherCondition
 import com.sdu.izdesdu.domain.model.WeatherErrorType
+import com.sdu.izdesdu.domain.model.WeatherSyncRunStatus
+import com.sdu.izdesdu.domain.model.WeatherSyncSnapshot
+import com.sdu.izdesdu.presentation.settings.formatSignedTemperature
+import com.sdu.izdesdu.presentation.settings.formatSyncTime
 import com.sdu.izdesdu.presentation.theme.IzdesduTheme
 import com.sdu.izdesdu.presentation.weather.components.WeatherAdviceCard
 import com.sdu.izdesdu.presentation.weather.components.WeatherEmptyState
@@ -33,8 +42,22 @@ fun WeatherScreenContent(
     uiState: WeatherUiState,
     onBack: () -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    syncSnapshot: WeatherSyncSnapshot = WeatherSyncSnapshot()
 ) {
+    val syncTime = syncSnapshot.lastSyncEpochMillis?.let { formatSyncTime(it) }
+    val lastSyncText = if (syncTime != null && syncSnapshot.lastStatus == WeatherSyncRunStatus.SUCCESS) {
+        stringResource(R.string.sync_weather_info, syncTime)
+    } else {
+        null
+    }
+    val cachedTemperature = syncSnapshot.lastTemperatureC
+    val cachedWeatherSummary = if (syncTime != null && cachedTemperature != null) {
+        stringResource(R.string.sync_cached_hint, formatSignedTemperature(cachedTemperature), syncTime)
+    } else {
+        null
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -52,11 +75,13 @@ fun WeatherScreenContent(
             )
             is WeatherUiState.Success -> WeatherSuccessState(
                 weather = uiState.weather,
+                lastSyncText = lastSyncText,
                 modifier = Modifier.weight(1f)
             )
             is WeatherUiState.Error -> WeatherErrorState(
                 errorType = uiState.errorType,
                 onRetry = onRetry,
+                cachedHint = cachedWeatherSummary,
                 modifier = Modifier.weight(1f)
             )
             WeatherUiState.Empty -> WeatherEmptyState(
@@ -70,6 +95,7 @@ fun WeatherScreenContent(
 @Composable
 private fun WeatherSuccessState(
     weather: CampusWeather,
+    lastSyncText: String?,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -83,6 +109,15 @@ private fun WeatherSuccessState(
         WeatherMetricsRow(weather = weather)
         WeatherAdviceCard(weather = weather)
         WeatherHourlySection(hourly = weather.hourly)
+        if (lastSyncText != null) {
+            Text(
+                text = lastSyncText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         Spacer(modifier = Modifier.height(12.dp))
     }
 }
@@ -122,7 +157,13 @@ private fun WeatherScreenErrorPreview() {
         WeatherScreenContent(
             uiState = WeatherUiState.Error(WeatherErrorType.NETWORK),
             onBack = {},
-            onRetry = {}
+            onRetry = {},
+            syncSnapshot = WeatherSyncSnapshot(
+                lastSyncEpochMillis = 0L,
+                lastTemperatureC = 14,
+                lastCondition = WeatherCondition.CLOUDY,
+                lastStatus = WeatherSyncRunStatus.SUCCESS
+            )
         )
     }
 }

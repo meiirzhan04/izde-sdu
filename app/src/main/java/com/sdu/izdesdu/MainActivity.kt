@@ -5,10 +5,9 @@ import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.sdu.izdesdu.domain.usecase.GetUserSettingsUseCase
-import org.koin.compose.koinInject
+import com.sdu.izdesdu.presentation.main.MainViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -24,9 +23,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val getSettings = koinInject<GetUserSettingsUseCase>()
-            val storedSettings by remember(getSettings) { getSettings() }
-                .collectAsStateWithLifecycle(initialValue = null)
+            val viewModel = koinViewModel<MainViewModel>()
+            val storedSettings by viewModel.settings.collectAsStateWithLifecycle()
             val settings = storedSettings ?: return@setContent
             LaunchedEffect(settings.isDarkTheme) {
                 val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { settings.isDarkTheme }

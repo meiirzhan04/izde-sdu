@@ -66,7 +66,8 @@ fun WeatherLoadingState(
 fun WeatherErrorState(
     errorType: WeatherErrorType,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    cachedHint: String? = null
 ) {
     WeatherFeedbackCard(
         icon = Icons.Filled.Warning,
@@ -74,6 +75,7 @@ fun WeatherErrorState(
         iconBackground = MaterialTheme.colorScheme.errorContainer,
         title = stringResource(R.string.weather_error_title),
         description = stringResource(errorType.messageRes()),
+        hint = cachedHint,
         modifier = modifier
     ) {
         Button(
@@ -131,6 +133,7 @@ private fun WeatherFeedbackCard(
     title: String,
     description: String,
     modifier: Modifier = Modifier,
+    hint: String? = null,
     actionButton: @Composable () -> Unit
 ) {
     Box(
@@ -182,6 +185,16 @@ private fun WeatherFeedbackCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
+
+                if (hint != null) {
+                    Text(
+                        text = hint,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(4.dp))
 
