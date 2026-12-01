@@ -234,4 +234,22 @@
     <string name="weather_sync_channel_description">Уведомления о фоновом обновлении погоды кампуса SDU</string>
     <string name="weather_sync_notification_title">Кампус SDU: %1$s · %2$s</string>
     <string name="weather_sync_notification_text">%1$s Обновлено в %2$s</string>
+
+    <!-- Sync UI -->
+    <string name="sync_section_title">Фоновое обновление погоды</string>
+    <string name="sync_auto_title">Обновлять погоду в фоне</string>
+    <string name="sync_auto_description">Каждые 15 минут, когда есть интернет</string>
+    <string name="sync_now">Обновить погоду в фоне сейчас</string>
+    <string name="sync_task_status">Статус задачи: %1$s</string>
+    <string name="sync_state_idle">не запускалась</string>
+    <string name="sync_state_enqueued">в очереди</string>
+    <string name="sync_state_running">выполняется</string>
+    <string name="sync_state_succeeded">выполнена</string>
+    <string name="sync_state_failed">ошибка</string>
+    <string name="sync_state_cancelled">отменена</string>
+    <string name="sync_last_never">Фоновых обновлений ещё не было</string>
+    <string name="sync_last_success">Последнее обновление в %1$s: %2$s</string>
+    <string name="sync_last_failed">Последняя попытка в %1$s не удалась</string>
+    <string name="sync_weather_info">Фоновая синхронизация: %1$s</string>
+    <string name="sync_cached_hint">Последние сохранённые данные: %1$s в %2$s</string>
 </resources>
