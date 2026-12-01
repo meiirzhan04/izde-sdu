@@ -10,8 +10,12 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = koinViewMo
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     SettingsScreenContent(
         settings = state.settings,
+        syncSnapshot = state.syncSnapshot,
+        syncWorkState = state.syncWorkState,
         onBack = onBack,
         onDarkThemeChanged = viewModel::onDarkThemeChanged,
-        onSortOrderSelected = viewModel::onSortOrderSelected
+        onSortOrderSelected = viewModel::onSortOrderSelected,
+        onAutoSyncChanged = viewModel::onAutoSyncChanged,
+        onSyncWeatherNow = viewModel::onSyncWeatherNow
     )
 }
