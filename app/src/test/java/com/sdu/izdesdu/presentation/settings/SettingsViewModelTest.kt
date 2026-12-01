@@ -3,8 +3,12 @@ package com.sdu.izdesdu.presentation.settings
 import com.sdu.izdesdu.domain.model.PlaceSortOrder
 import com.sdu.izdesdu.domain.model.UserSettings
 import com.sdu.izdesdu.domain.usecase.GetUserSettingsUseCase
+import com.sdu.izdesdu.domain.usecase.ObserveWeatherSyncSnapshotUseCase
+import com.sdu.izdesdu.domain.usecase.ObserveWeatherSyncStateUseCase
 import com.sdu.izdesdu.domain.usecase.SetDarkThemeUseCase
 import com.sdu.izdesdu.domain.usecase.SetPlaceSortOrderUseCase
+import com.sdu.izdesdu.domain.usecase.SetWeatherAutoSyncUseCase
+import com.sdu.izdesdu.domain.usecase.TriggerImmediateWeatherSyncUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -22,10 +26,16 @@ class SettingsViewModelTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {
             val repository = FakeSettingsRepository()
+            val syncRepository = FakeWeatherSyncRepository()
+            val scheduler = FakeWeatherSyncScheduler()
             fun openSettings() = SettingsViewModel(
                 GetUserSettingsUseCase(repository),
+                ObserveWeatherSyncSnapshotUseCase(syncRepository),
+                ObserveWeatherSyncStateUseCase(scheduler),
                 SetDarkThemeUseCase(repository),
-                SetPlaceSortOrderUseCase(repository)
+                SetPlaceSortOrderUseCase(repository),
+                SetWeatherAutoSyncUseCase(syncRepository, scheduler),
+                TriggerImmediateWeatherSyncUseCase(scheduler)
             )
             val model = openSettings()
             runCurrent()
